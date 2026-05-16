@@ -1,0 +1,308 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Bible Tales for Kids</title>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka+One&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --gold: #FFD700;
+    --deep-blue: #1a237e;
+    --sky: #4fc3f7;
+    --warm: #fff8e1;
+    --rose: #ff8a65;
+    --green: #66bb6a;
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    font-family: 'Nunito', sans-serif;
+    background: linear-gradient(160deg, #0d47a1 0%, #1565c0 30%, #283593 60%, #1a237e 100%);
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+  .stars { position: fixed; inset: 0; pointer-events: none; z-index: 0; }
+  .star {
+    position: absolute; background: white; border-radius: 50%;
+    animation: twinkle var(--dur, 3s) ease-in-out infinite;
+    opacity: var(--op, 0.6);
+  }
+  @keyframes twinkle {
+    0%,100% { opacity: var(--op, 0.6); transform: scale(1); }
+    50% { opacity: 0.1; transform: scale(0.5); }
+  }
+  .app-wrapper {
+    position: relative; z-index: 1;
+    max-width: 480px; margin: 0 auto;
+    min-height: 100vh; display: flex; flex-direction: column;
+  }
+  .header { padding: 20px 20px 10px; text-align: center; animation: slideDown 0.7s ease; }
+  @keyframes slideDown { from { opacity:0; transform: translateY(-30px); } to { opacity:1; transform: translateY(0); } }
+  .app-logo {
+    font-family: 'Fredoka One', cursive; font-size: 2rem; color: var(--gold);
+    text-shadow: 0 0 20px rgba(255,215,0,0.5), 2px 2px 0 rgba(0,0,0,0.3);
+  }
+  .app-tagline {
+    color: rgba(255,255,255,0.75); font-size: 0.85rem; font-weight: 600;
+    letter-spacing: 2px; text-transform: uppercase; margin-top: 2px;
+  }
+  .ad-banner {
+    margin: 8px 16px;
+    background: rgba(255,255,255,0.12);
+    border: 1px dashed rgba(255,255,255,0.25);
+    border-radius: 12px; padding: 10px; text-align: center;
+    color: rgba(255,255,255,0.5); font-size: 0.75rem; font-weight: 700; letter-spacing: 1px;
+  }
+  .section-title {
+    font-family: 'Fredoka One', cursive; color: var(--gold);
+    font-size: 1.3rem; padding: 16px 20px 8px;
+  }
+  .story-grid {
+    display: grid; grid-template-columns: 1fr 1fr;
+    gap: 12px; padding: 0 16px;
+    animation: fadeUp 0.6s ease 0.2s both;
+  }
+  @keyframes fadeUp { from { opacity:0; transform: translateY(20px); } to { opacity:1; transform: translateY(0); } }
+  .story-card {
+    background: rgba(255,255,255,0.12); backdrop-filter: blur(10px);
+    border: 2px solid rgba(255,255,255,0.2); border-radius: 20px;
+    padding: 18px 12px 14px; text-align: center; cursor: pointer;
+    transition: all 0.25s ease;
+  }
+  .story-card:hover { border-color: var(--gold); transform: translateY(-3px); box-shadow: 0 8px 24px rgba(0,0,0,0.3); }
+  .story-emoji { font-size: 2.8rem; display: block; margin-bottom: 8px; }
+  .story-name { font-family: 'Fredoka One', cursive; color: white; font-size: 0.9rem; }
+  .story-age { color: var(--gold); font-size: 0.7rem; font-weight: 700; margin-top: 4px; }
+  .modal-overlay {
+    display: none; position: fixed; inset: 0;
+    background: rgba(0,0,0,0.8); z-index: 100;
+    align-items: flex-end; justify-content: center; backdrop-filter: blur(4px);
+  }
+  .modal-overlay.active { display: flex; animation: fadeIn 0.3s ease; }
+  @keyframes fadeIn { from { opacity:0; } to { opacity:1; } }
+  .modal-sheet {
+    background: linear-gradient(160deg, #1a237e 0%, #283593 100%);
+    border-radius: 28px 28px 0 0; width: 100%; max-width: 480px;
+    max-height: 90vh; overflow-y: auto; padding: 24px 20px 40px;
+    border-top: 3px solid var(--gold);
+    animation: slideUp 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+  }
+  @keyframes slideUp { from { transform: translateY(100%); } to { transform: translateY(0); } }
+  .modal-handle { width: 40px; height: 4px; background: rgba(255,255,255,0.3); border-radius: 2px; margin: 0 auto 20px; }
+  .modal-emoji { font-size: 4rem; text-align: center; display: block; margin-bottom: 10px; }
+  .modal-title { font-family: 'Fredoka One', cursive; color: var(--gold); font-size: 1.6rem; text-align: center; margin-bottom: 6px; }
+  .modal-verse { color: rgba(255,255,255,0.6); font-size: 0.75rem; text-align: center; font-style: italic; margin-bottom: 20px; }
+  .story-body {
+    background: rgba(255,255,255,0.08); border-radius: 16px; padding: 18px;
+    min-height: 120px; color: white; font-size: 0.95rem; line-height: 1.7; font-weight: 600;
+    border: 1px solid rgba(255,255,255,0.1);
+  }
+  .loading-dots { display: flex; gap: 6px; justify-content: center; align-items: center; padding: 20px 0; }
+  .dot { width: 10px; height: 10px; background: var(--gold); border-radius: 50%; animation: bounce 1.2s ease-in-out infinite; }
+  .dot:nth-child(2) { animation-delay: 0.2s; }
+  .dot:nth-child(3) { animation-delay: 0.4s; }
+  @keyframes bounce { 0%,80%,100% { transform: scale(0.6); opacity: 0.4; } 40% { transform: scale(1); opacity: 1; } }
+  .moral-box {
+    background: linear-gradient(135deg, rgba(255,215,0,0.15), rgba(255,215,0,0.05));
+    border: 1px solid rgba(255,215,0,0.4); border-radius: 14px; padding: 14px; margin-top: 16px;
+  }
+  .moral-label { font-family: 'Fredoka One', cursive; color: var(--gold); font-size: 0.85rem; margin-bottom: 6px; }
+  .moral-text { color: rgba(255,255,255,0.85); font-size: 0.85rem; line-height: 1.5; }
+  .btn-row { display: flex; gap: 10px; margin-top: 16px; }
+  .btn { flex: 1; padding: 14px; border: none; border-radius: 14px; font-family: 'Fredoka One', cursive; font-size: 1rem; cursor: pointer; transition: all 0.2s ease; }
+  .btn-primary { background: var(--gold); color: #1a237e; }
+  .btn-secondary { background: rgba(255,255,255,0.15); color: white; border: 1px solid rgba(255,255,255,0.2); }
+  .close-btn {
+    position: absolute; top: 16px; right: 16px;
+    background: rgba(255,255,255,0.15); border: none; color: white;
+    width: 36px; height: 36px; border-radius: 50%; font-size: 1.1rem; cursor: pointer;
+  }
+  .quiz-section { margin-top: 16px; }
+  .quiz-question { color: var(--gold); font-family: 'Fredoka One', cursive; font-size: 1rem; margin-bottom: 12px; }
+  .quiz-options { display: flex; flex-direction: column; gap: 8px; }
+  .quiz-opt {
+    background: rgba(255,255,255,0.1); border: 1px solid rgba(255,255,255,0.2);
+    border-radius: 12px; padding: 12px 16px; color: white; font-weight: 700;
+    cursor: pointer; font-size: 0.9rem; transition: all 0.2s; text-align: left;
+  }
+  .quiz-opt.correct { background: rgba(102,187,106,0.3); border-color: #66bb6a; }
+  .quiz-opt.wrong { background: rgba(239,83,80,0.3); border-color: #ef5350; }
+  .quiz-result { text-align: center; font-family: 'Fredoka One', cursive; font-size: 1.3rem; margin-top: 12px; }
+  .bottom-nav {
+    position: sticky; bottom: 0;
+    background: rgba(13,71,161,0.95); backdrop-filter: blur(20px);
+    border-top: 1px solid rgba(255,255,255,0.1);
+    display: flex; padding: 12px 0 20px; margin-top: auto;
+  }
+  .nav-item { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 4px; cursor: pointer; padding: 6px; }
+  .nav-icon { font-size: 1.5rem; }
+  .nav-label { font-size: 0.65rem; font-weight: 700; color: rgba(255,255,255,0.5); letter-spacing: 0.5px; text-transform: uppercase; }
+  .nav-item.active .nav-label { color: var(--gold); }
+  .prayer-section { padding: 0 16px 16px; }
+  .prayer-card {
+    background: linear-gradient(135deg, rgba(255,215,0,0.15), rgba(255,140,0,0.1));
+    border: 2px solid rgba(255,215,0,0.3); border-radius: 20px;
+    padding: 20px; text-align: center; cursor: pointer; transition: all 0.2s;
+  }
+  .prayer-title { font-family: 'Fredoka One', cursive; color: var(--gold); font-size: 1.1rem; margin-bottom: 6px; }
+  .prayer-sub { color: rgba(255,255,255,0.65); font-size: 0.82rem; }
+  .ad-mid {
+    margin: 12px 16px;
+    background: rgba(255,255,255,0.08);
+    border: 1px dashed rgba(255,255,255,0.2);
+    border-radius: 12px; padding: 12px; text-align: center;
+    color: rgba(255,255,255,0.4); font-size: 0.7rem; font-weight: 700; letter-spacing: 1px;
+  }
+</style>
+</head>
+<body>
+<div class="stars" id="stars"></div>
+<div class="app-wrapper">
+  <div class="header">
+    <div class="app-logo">✨ Bible Tales</div>
+    <div class="app-tagline">Stories of Faith for Little Hearts</div>
+  </div>
+  <div class="ad-banner">📢 ADVERTISEMENT — AdMob Banner 320×50</div>
+  <div class="section-title">🌟 Today's Stories</div>
+  <div class="story-grid" id="storyGrid"></div>
+  <div class="ad-mid">📢 AD SLOT · AdMob Interstitial</div>
+  <div class="section-title">📖 More Adventures</div>
+  <div class="story-grid" id="storyGrid2"></div>
+  <div class="section-title">🙏 Daily Prayer</div>
+  <div class="prayer-section">
+    <div class="prayer-card" onclick="openPrayer()">
+      <div style="font-size:2.5rem;margin-bottom:8px;">🕊️</div>
+      <div class="prayer-title">Morning Prayer for Kids</div>
+      <div class="prayer-sub">Tap to hear a gentle prayer 💛</div>
+    </div>
+  </div>
+  <div style="height:16px;"></div>
+  <div class="bottom-nav">
+    <div class="nav-item active"><span class="nav-icon">🏠</span><span class="nav-label">Home</span></div>
+    <div class="nav-item"><span class="nav-icon">📖</span><span class="nav-label">Stories</span></div>
+    <div class="nav-item"><span class="nav-icon">🎮</span><span class="nav-label">Quiz</span></div>
+    <div class="nav-item"><span class="nav-icon">🌟</span><span class="nav-label">Favourites</span></div>
+  </div>
+</div>
+<div class="modal-overlay" id="storyModal">
+  <div class="modal-sheet">
+    <button class="close-btn" onclick="closeModal()">✕</button>
+    <div class="modal-handle"></div>
+    <span class="modal-emoji" id="modalEmoji">⭐</span>
+    <div class="modal-title" id="modalTitle">Story Title</div>
+    <div class="modal-verse" id="modalVerse">Bible Verse</div>
+    <div class="story-body" id="storyBody"><div class="loading-dots"><div class="dot"></div><div class="dot"></div><div class="dot"></div></div></div>
+    <div class="moral-box" id="moralBox" style="display:none">
+      <div class="moral-label">💡 Lesson for Today</div>
+      <div class="moral-text" id="moralText"></div>
+    </div>
+    <div class="quiz-section" id="quizSection" style="display:none">
+      <div class="quiz-question" id="quizQ"></div>
+      <div class="quiz-options" id="quizOpts"></div>
+      <div class="quiz-result" id="quizResult"></div>
+    </div>
+    <div class="btn-row" style="margin-top:20px;">
+      <button class="btn btn-secondary" onclick="closeModal()">← Back</button>
+      <button class="btn btn-primary" onclick="regenerateStory()">🔄 New Version</button>
+    </div>
+  </div>
+</div>
+<script>
+const STORIES = [
+  { emoji:"🍞", name:"Loaves & Fishes", verse:"John 6:11", age:"Ages 4–8", prompt:"Tell the story of Jesus feeding 5000 people with 5 loaves and 2 fish for a 6-year-old. 3 short paragraphs. End with MORAL: [one sentence]", quiz:{ q:"How many loaves did the boy have?", opts:["2","5","10","100"], correct:1 } },
+  { emoji:"🌊", name:"Walking on Water", verse:"Matthew 14:29", age:"Ages 5–9", prompt:"Tell the story of Jesus walking on water and Peter stepping out of the boat for a 7-year-old. 3 short paragraphs. End with MORAL: [one sentence]", quiz:{ q:"Who walked on water with Jesus?", opts:["John","Paul","Peter","Matthew"], correct:2 } },
+  { emoji:"🐑", name:"The Lost Sheep", verse:"Luke 15:4", age:"Ages 3–7", prompt:"Tell the parable of the Lost Sheep for a 5-year-old. 3 short paragraphs. End with MORAL: [one sentence]", quiz:{ q:"How many sheep were left safe?", opts:["9","50","99","100"], correct:2 } },
+  { emoji:"🌈", name:"Noah's Ark", verse:"Genesis 6:22", age:"Ages 4–8", prompt:"Tell the story of Noah's Ark for a 6-year-old. 3 short paragraphs. End with MORAL: [one sentence]", quiz:{ q:"What did God put in the sky after the flood?", opts:["Stars","A rainbow","The sun","Clouds"], correct:1 } },
+];
+const STORIES2 = [
+  { emoji:"🌟", name:"David & Goliath", verse:"1 Samuel 17:50", age:"Ages 5–9", prompt:"Tell the story of young David and Goliath for a 7-year-old. 3 short paragraphs. End with MORAL: [one sentence]", quiz:{ q:"What did David use to defeat Goliath?", opts:["Sword","A shield","A sling and stone","Arrows"], correct:2 } },
+  { emoji:"🦁", name:"Daniel & the Lions", verse:"Daniel 6:22", age:"Ages 5–9", prompt:"Tell the story of Daniel in the lions' den for a 7-year-old. 3 short paragraphs. End with MORAL: [one sentence]", quiz:{ q:"Why was Daniel thrown to the lions?", opts:["He stole food","He prayed to God","He lied","He ran away"], correct:1 } },
+  { emoji:"🌿", name:"Moses & Burning Bush", verse:"Exodus 3:2", age:"Ages 6–10", prompt:"Tell the story of Moses and the burning bush for a 7-year-old. 3 short paragraphs. End with MORAL: [one sentence]", quiz:{ q:"Where did Moses see the burning bush?", opts:["In a city","In the desert","On a boat","In a garden"], correct:1 } },
+  { emoji:"❤️", name:"Good Samaritan", verse:"Luke 10:33", age:"Ages 6–10", prompt:"Tell the parable of the Good Samaritan for a 7-year-old. 3 short paragraphs. End with MORAL: [one sentence]", quiz:{ q:"Who helped the hurt man on the road?", opts:["A priest","A soldier","A Samaritan","A king"], correct:2 } },
+];
+let currentStory = null;
+function renderGrid(stories, id) {
+  const grid = document.getElementById(id);
+  stories.forEach(s => {
+    const card = document.createElement('div');
+    card.className = 'story-card';
+    card.innerHTML = `<span class="story-emoji">${s.emoji}</span><div class="story-name">${s.name}</div><div class="story-age">${s.age}</div>`;
+    card.onclick = () => openStory(s);
+    grid.appendChild(card);
+  });
+}
+renderGrid(STORIES, 'storyGrid');
+renderGrid(STORIES2, 'storyGrid2');
+const starsEl = document.getElementById('stars');
+for(let i=0;i<60;i++){
+  const s = document.createElement('div'); s.className='star';
+  const size = Math.random()*3+1;
+  s.style.cssText=`width:${size}px;height:${size}px;top:${Math.random()*100}%;left:${Math.random()*100}%;--dur:${2+Math.random()*4}s;--op:${0.3+Math.random()*0.7};`;
+  starsEl.appendChild(s);
+}
+function openStory(story) {
+  currentStory = story;
+  document.getElementById('modalEmoji').textContent = story.emoji;
+  document.getElementById('modalTitle').textContent = story.name;
+  document.getElementById('modalVerse').textContent = '📜 ' + story.verse;
+  document.getElementById('storyBody').innerHTML = '<div class="loading-dots"><div class="dot"></div><div class="dot"></div><div class="dot"></div></div>';
+  document.getElementById('moralBox').style.display = 'none';
+  document.getElementById('quizSection').style.display = 'none';
+  document.getElementById('quizResult').textContent = '';
+  document.getElementById('storyModal').classList.add('active');
+  document.body.style.overflow = 'hidden';
+  fetchStory(story.prompt, story.quiz);
+}
+function closeModal() { document.getElementById('storyModal').classList.remove('active'); document.body.style.overflow = ''; }
+function regenerateStory() { if(!currentStory) return; document.getElementById('storyBody').innerHTML = '<div class="loading-dots"><div class="dot"></div><div class="dot"></div><div class="dot"></div></div>'; document.getElementById('moralBox').style.display='none'; document.getElementById('quizSection').style.display='none'; fetchStory(currentStory.prompt, currentStory.quiz); }
+async function fetchStory(prompt, quiz) {
+  try {
+    const res = await fetch("https://api.anthropic.com/v1/messages", {
+      method:"POST", headers:{"Content-Type":"application/json"},
+      body: JSON.stringify({ model:"claude-sonnet-4-20250514", max_tokens:1000,
+        system:"You are a gentle Christian storyteller for children aged 3-10. Stories are simple, joyful, faith-filled. Always end with: MORAL: [one sentence]",
+        messages:[{role:"user",content:prompt}] })
+    });
+    const data = await res.json();
+    const text = data.content?.[0]?.text || "Could not load story.";
+    const moralIdx = text.lastIndexOf('MORAL:');
+    let storyText = moralIdx > -1 ? text.substring(0, moralIdx).trim() : text;
+    let moralText = moralIdx > -1 ? text.substring(moralIdx + 6).trim() : '';
+    const paras = storyText.split('\n').filter(p => p.trim());
+    document.getElementById('storyBody').innerHTML = paras.map(p => `<p style="margin-bottom:12px;">${p.trim()}</p>`).join('');
+    if (moralText) { document.getElementById('moralText').textContent = moralText; document.getElementById('moralBox').style.display = 'block'; }
+    if (quiz) renderQuiz(quiz);
+  } catch(e) {
+    document.getElementById('storyBody').innerHTML = '<p style="color:rgba(255,255,255,0.6);text-align:center;">⚠️ Check internet and try again.</p>';
+  }
+}
+function renderQuiz(quiz) {
+  document.getElementById('quizQ').textContent = '🤔 Quick Question: ' + quiz.q;
+  const opts = document.getElementById('quizOpts');
+  opts.innerHTML = ''; document.getElementById('quizResult').textContent = '';
+  quiz.opts.forEach((opt, i) => {
+    const btn = document.createElement('button'); btn.className='quiz-opt'; btn.textContent=opt;
+    btn.onclick = () => {
+      document.querySelectorAll('.quiz-opt').forEach(b => b.style.pointerEvents='none');
+      if(i===quiz.correct){ btn.classList.add('correct'); document.getElementById('quizResult').textContent='🎉 Amazing! You got it right!'; document.getElementById('quizResult').style.color='#66bb6a'; }
+      else { btn.classList.add('wrong'); opts.children[quiz.correct].classList.add('correct'); document.getElementById('quizResult').textContent='💛 Good try! Keep reading!'; document.getElementById('quizResult').style.color='#FFD700'; }
+    };
+    opts.appendChild(btn);
+  });
+  document.getElementById('quizSection').style.display='block';
+}
+function openPrayer() {
+  currentStory = { emoji:'🕊️', name:'Morning Prayer', verse:'Psalms 5:3', prompt:"Write a gentle morning prayer for a child aged 5-8. 4-5 short lines. Warm and loving. No MORAL needed.", quiz:null };
+  document.getElementById('modalEmoji').textContent='🕊️';
+  document.getElementById('modalTitle').textContent='Morning Prayer';
+  document.getElementById('modalVerse').textContent='📜 Psalms 5:3';
+  document.getElementById('storyBody').innerHTML='<div class="loading-dots"><div class="dot"></div><div class="dot"></div><div class="dot"></div></div>';
+  document.getElementById('moralBox').style.display='none';
+  document.getElementById('quizSection').style.display='none';
+  document.getElementById('storyModal').classList.add('active');
+  document.body.style.overflow='hidden';
+  fetchStory(currentStory.prompt, null);
+}
+</script>
+</body>
+</html>
